@@ -634,6 +634,8 @@
 .dialog-course-children47 .course-label44,.courses43 .course-label44{display:block;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:normal}
 .dialog-course-children47 small,.courses43 small{flex:0 0 18px;min-width:18px;text-align:right;white-space:nowrap;line-height:20px;font-variant-numeric:tabular-nums}
 .dialog-course-children47 small:empty,.courses43 small:empty{display:none}
+</style><style id="revision-49">
+.student43 .course-tabs .student-list49,.student43 .demo-view .blueplus{display:none!important}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -750,7 +752,7 @@ const app=document.querySelector('.app'), assignment=app.querySelector('.assignm
 const views=Array.from(app.querySelectorAll('.demo-view')).sort((a,b)=>Number(a.dataset.view)-Number(b.dataset.view)),options=document.querySelector('.prototype-system .df-options');
 if(window.newsArt)app.style.setProperty('--news-art','url("'+window.newsArt+'")');
 if(window.courseHeaderA&&window.courseHeaderB)app.style.setProperty('--course-head','url("data:image/png;base64,'+window.courseHeaderA+window.courseHeaderB+'")');
-window.switch43=select;function select(i){if(![0,1,2,3,4,5,6,7,8,9].includes(i))return;views.forEach(v=>v.hidden=Number(v.dataset.view)!==i);if(oldNav)oldNav.hidden=true;if(registry)registry.hidden=true;if(assignment){assignment.hidden=i!==2;if(i===2&&typeof setTab==='function')setTab('messages')}(document.querySelector('.df-card.active43')||options).querySelector('input[value="'+i+'"]').checked=true;window.refresh43?.(i);const article=app.querySelector('.article-overlay');if(article)article.hidden=true;views[0].querySelector('#news-menu').hidden=true;views[3].querySelector('.lesson-discuss').hidden=i!==3;if(i===3){views[3].querySelector('#lesson-title').textContent='Talking About Time';views[3].querySelector('.lesson-title-tab').click();}}
+window.switch43=select;function select(i){if(![0,1,2,3,4,5,6,7,8,9].includes(i))return;views.forEach(v=>v.hidden=Number(v.dataset.view)!==i);if(oldNav)oldNav.hidden=true;if(registry)registry.hidden=true;if(assignment){assignment.hidden=i!==2;if(i===2&&typeof setTab==='function')setTab('messages')}const roleOptions=document.querySelector('.df-card.active43')||options;const selectedOption=roleOptions.querySelector('input[value="'+i+'"]');if(selectedOption)selectedOption.checked=true;else roleOptions.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);window.refresh43?.(i);const article=app.querySelector('.article-overlay');if(article)article.hidden=true;views[0].querySelector('#news-menu').hidden=true;views[3].querySelector('.lesson-discuss').hidden=i!==3;if(i===3){views[3].querySelector('#lesson-title').textContent='Talking About Time';views[3].querySelector('.lesson-title-tab').click();}}
 options.addEventListener('change',e=>select(Number(e.target.value)));views.forEach(v=>v.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(b)select(Number(b.dataset.demo))}));
 const menu=views[0].querySelector('#news-menu'), menuBtn=views[0].querySelector('#school-plus');menuBtn.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden;if(!menu.hidden){views[0].querySelector('#recipient-search').value='';views[0].querySelectorAll('#recipient-list .subrow').forEach(x=>x.hidden=false)}});menu.querySelector('.menu-close').onclick=()=>menu.hidden=true;views[0].addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!menuBtn.contains(e.target))menu.hidden=true});views[0].querySelector('#recipient-search').oninput=e=>views[0].querySelectorAll('#recipient-list .subrow').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(e.target.value.toLowerCase()));document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;views[3].querySelector('.lesson-discuss').hidden=true}});
 if(assignment){const close=assignment.querySelector('[aria-label="Закрыть"]');if(close)close.addEventListener('click',()=>select(1));}
@@ -894,6 +896,8 @@ const make=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e
 const allNews='Все', personalNews='__personal__', demoStudent='Сотрудникова Мария'; let student=false,group=allNews,origin,recipients=[],pics=[],drafts=new Map();
 $('.df-section-title',admin).textContent='АДМИНИСТРАТОР';$('.df-radio__text',admin).textContent='Реестр новостей';
 const pupil=admin.cloneNode(true);$('.df-section-title',pupil).textContent='УЧЕНИК';admin.after(pupil);admin.classList.add('active43');
+$('input[value="7"]',admin).closest('label').remove();$('input[value="9"]',pupil).closest('label').remove();
+for(const tab of all('.course-tabs button'))if(tab.textContent.trim()==='Ученики')tab.classList.add('student-list49');
 all('input',pupil).forEach(i=>i.checked=false);
 $('input[value="0"]',admin).checked=true;
 for(const card of [admin,pupil])card.addEventListener('change',e=>{student=card===pupil;app.classList.toggle('student43',student);admin.classList.toggle('active43',!student);pupil.classList.toggle('active43',student);group=allNews;switch43(+e.target.value)},true);
