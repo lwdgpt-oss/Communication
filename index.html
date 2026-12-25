@@ -607,6 +607,33 @@
 .courses43 .course-kind44{padding:0 12px 0 34px;font-size:14px}
 .courses43 .course-kind44.selected{font-weight:600}
 .courses43 .course-parent44:hover,.courses43 .course-kind44:hover{background:#ebf4ff}
+</style>
+<style id="revision-47">
+.dialog-courses47 .dialog-root47{position:relative}
+.dialog-courses47 .dialog-root47.selected{background:#ebf4ff;font-weight:600}
+.dialog-courses47 .dialog-root47.selected:before{content:"";position:absolute;left:0;top:8px;width:3px;height:16px;background:#cc3d00;border-radius:3px}
+.dialog-course-children47 .course-parent44,.dialog-course-children47 .course-kind44{height:31px;min-height:31px;width:100%;gap:6px;justify-content:flex-start;font-weight:400;font-size:14px}
+.dialog-course-children47 .course-parent44{padding:0 10px 0 23px}
+.dialog-course-children47 .course-parent44.current44,.dialog-course-children47 .course-kind44.selected{font-weight:600}
+.dialog-course-children47 .course-kind44{padding:0 8px 0 40px}
+.dialog-course-children47 .course-chevron44{display:inline-grid;width:16px;flex:none;color:#8991a9}
+.dialog-course-children47 .course-parent44[aria-expanded="false"] .course-chevron44{transform:rotate(-90deg)}
+.dialog-course-children47 .course-label44{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dialog-course-children47 small{flex:none;color:#cc3d00;font-weight:400;font-size:12px}
+.dialog-course-children47 button:hover{background:#ebf4ff}
+.courses43 .course-kind44 .course-label44,.dialog-course-children47 .course-kind44 .course-label44{letter-spacing:-.02em}
+</style>
+<style id="revision-48">
+/* Course tree: 20px between the parent label and the next level. */
+.dialog-course-children47 .course-parent44{padding:0 12px 0 23px}
+.dialog-course-children47 .course-kind44{padding:0 12px 0 65px}
+.courses43 .course-parent44{padding:0 12px 0 8px}
+.courses43 .course-kind44{padding:0 12px 0 50px}
+.dialog-course-children47 .course-parent44,.dialog-course-children47 .course-kind44,
+.courses43 .course-parent44,.courses43 .course-kind44{box-sizing:border-box;gap:6px;min-width:0;overflow:hidden}
+.dialog-course-children47 .course-label44,.courses43 .course-label44{display:block;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:normal}
+.dialog-course-children47 small,.courses43 small{flex:0 0 18px;min-width:18px;text-align:right;white-space:nowrap;line-height:20px;font-variant-numeric:tabular-nums}
+.dialog-course-children47 small:empty,.courses43 small:empty{display:none}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -864,27 +891,44 @@ function openGroupPicker(){menu.hidden=true;picker.hidden=false;search.value='';
 </script><script>(()=>{
 const $=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)],view=n=>$('[data-view="'+n+'"]'),school=view(0),course=view(1),contacts=view(8),pick=$('.v28-recipient'),ed=$('.news-editor',course),head=$('.editor-title',ed),body=$('.editor-body',ed),to=$('.editor-audience',ed),publish=$('.editor-publish',ed),feed=$('.course-feed',course),home=$('.feed',school),names=all('.chat-group',view(6)).map(x=>x.dataset.group),mine=names.slice(0,2),admin=$('.prototype-system .df-card'),app=$('.app');
 const make=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt||'';return e},btn=(txt,fn,cls='')=>{let b=make('button',cls,txt);b.onclick=fn;return b};
-let student=false,group='Все группы',origin,recipients=[],pics=[],drafts=new Map();
+const allNews='Все', personalNews='__personal__', demoStudent='Сотрудникова Мария'; let student=false,group=allNews,origin,recipients=[],pics=[],drafts=new Map();
 $('.df-section-title',admin).textContent='АДМИНИСТРАТОР';$('.df-radio__text',admin).textContent='Реестр новостей';
 const pupil=admin.cloneNode(true);$('.df-section-title',pupil).textContent='УЧЕНИК';admin.after(pupil);admin.classList.add('active43');
 all('input',pupil).forEach(i=>i.checked=false);
 $('input[value="0"]',admin).checked=true;
-for(const card of [admin,pupil])card.addEventListener('change',e=>{student=card===pupil;app.classList.toggle('student43',student);admin.classList.toggle('active43',!student);pupil.classList.toggle('active43',student);group='Все группы';switch43(+e.target.value)},true);
+for(const card of [admin,pupil])card.addEventListener('change',e=>{student=card===pupil;app.classList.toggle('student43',student);admin.classList.toggle('active43',!student);pupil.classList.toggle('active43',student);group=allNews;switch43(+e.target.value)},true);
 const split=make('div','split43'),side=make('div','side43');feed.before(split);split.append(side,feed);
 const search=$('.toolrow input',course);search.readOnly=false;search.oninput=render;
 const schoolSearch=$('.toolrow input',school);schoolSearch.readOnly=false;schoolSearch.oninput=render;
 for(const card of all('.news-card',feed)){const source=$('.source',card);if(source.textContent.includes('Утренняя')){source.textContent='Группа 8';card.dataset.group='Группа 8'}}
 const posts=[];const courseName='English Beginner';
 function render(){
- side.replaceChildren();if(student&&!mine.includes(group))group='Все группы';
- for(const g of ['Все группы',...(student?mine:names)])side.append(btn(g,()=>{group=g;render();feed.scrollTop=0},'chat-group'+(group===g?' selected':'')));
+ side.replaceChildren();if(student&&group!==allNews&&group!==personalNews&&!mine.includes(group))group=allNews;
+ for(const g of [allNews,personalNews,...(student?mine:names)]){
+   const b=btn(g===personalNews?(student?'Персональные':'По ученикам'):g,()=>{group=g;render();feed.scrollTop=0},'chat-group'+(group===g?' selected':''));
+   b.setAttribute('aria-pressed',String(group===g));side.append(b);
+ }
  for(const [list,query] of [[feed,search],[home,schoolSearch]])for(const item of all('.news-card',list)){
  const p=posts.find(x=>x.id===item.dataset.post);
- item.hidden=!!((item.dataset.group&&group!=='Все группы'&&item.dataset.group!==group)||(p&&student&&!p.allowed)||(p&&list===feed&&group!=='Все группы'&&!p.global&&!p.groups.includes(group))||!item.textContent.toLowerCase().includes(query.value.toLowerCase().trim()))
+ let excluded=false;
+ if(list===feed){
+   if(group===personalNews)excluded=!(p?.people.length&&(!student||p.personalAllowed));
+   else if(group!==allNews)excluded=p?!(p.global||p.groups.includes(group)||p.people.some(x=>x.group===group&&(!student||x.name===demoStudent))):!!(item.dataset.group&&item.dataset.group!==group);
+ }
+ item.hidden=!!(excluded||(p&&student&&!p.allowed)||!item.textContent.toLowerCase().includes(query.value.toLowerCase().trim()))
  }
 }
+function samplePersonal(name,groupName,title,body,date){
+ const post={id:String(posts.length),groups:[],global:false,people:[{group:groupName,name}],personalAllowed:name===demoStudent,allowed:name===demoStudent};
+ posts.push(post);
+ const card=make('article','news-card post43');card.dataset.post=post.id;
+ card.append(make('div','source',name),make('time','stamp',date),make('h2','',title),make('p','',body));
+ feed.prepend(card);home.prepend(card.cloneNode(true));
+}
+samplePersonal('Мустафина Мария',mine[0],'Дополнительные упражнения','Подготовили упражнения по темам, которые мы разобрали на консультации.','9 дек 10:30');
+samplePersonal(demoStudent,mine[0],'Материалы для самостоятельной практики','Подобрали дополнительные упражнения по грамматике. Можно выполнить их в удобное время.','10 дек 11:15');
 window.refresh43=i=>{pick.hidden=true;ed.hidden=true;$('#news-menu').hidden=true;render();if(i===8)resetContacts()};
-$('#course-plus').onclick=()=>pick43(course,'course',group==='Все группы'?null:group);
+$('#course-plus').onclick=()=>pick43(course,'course',group===allNews||group===personalNews?null:group);
 all('#news-menu .subrow').forEach(row=>{const t=$('.recipient-title',row)?.textContent;if(t&&!['Курсы','Все сотрудники'].includes(t))row.onclick=()=>{$('#news-menu').hidden=true;compose43(school,[t])}});
 const gallery=make('div','pics43');$('.editor-paper',ed).append(gallery);
 function images(target,arr){target.replaceChildren();for(const url of arr){const im=new Image();im.src=url;im.alt='Иллюстрация к новости';target.append(im)}}
@@ -909,22 +953,26 @@ $('.editor-save',ed).onclick=()=>{drafts.set(key(),{title:head.value,text:body.i
 $('.editor-file',ed).onchange=e=>{pics=pics.concat([...e.target.files].filter(x=>x.type.startsWith('image/')).map(x=>URL.createObjectURL(x)));e.target.value='';update()};
 $('.editor-save span',ed).textContent='\ue616';
 publish.onclick=()=>{if(student||publish.disabled)return;
-const global=recipients.includes(courseName)||recipients.includes('Все ученики школы'),groups=recipients.filter(x=>x.startsWith(courseName+' · ')).map(x=>x.split(' · ')[1]);
-const allowed=global||mine.some(g=>recipients.includes(courseName+' · '+g)||recipients.includes(courseName+' · '+g+' · Сотрудникова Мария'));
-const post={id:String(posts.length),groups,global,allowed};posts.push(post);
+const global=recipients.includes(courseName)||recipients.includes('Все ученики школы');
+const targets=recipients.map(x=>x.split(' · ')).filter(x=>x[0]===courseName);
+const groups=targets.filter(x=>x.length===2).map(x=>x[1]);
+const people=targets.filter(x=>x.length===3).map(x=>({group:x[1],name:x[2]}));
+const personalAllowed=people.some(x=>mine.includes(x.group)&&x.name===demoStudent);
+const allowed=global||mine.some(g=>groups.includes(g))||personalAllowed||recipients.includes(demoStudent);
+const post={id:String(posts.length),groups,global,allowed,people,personalAllowed};posts.push(post);
 const card=make('article','news-card post43');card.dataset.post=post.id;
 const source=make('div','source',recipients.join(', '));source.title=source.textContent;
 card.append(source,make('time','stamp','Сейчас'),make('h2','',head.value),make('p','',body.innerText));
 if(pics.length){const row=make('div','pics43');images(row,pics);card.append(row)}
-home.prepend(card);if(global||groups.length)feed.prepend(card.cloneNode(true));
-if(origin===course)group=global||groups.length!==1?'Все группы':groups[0];
+home.prepend(card);if(global||groups.length||people.length)feed.prepend(card.cloneNode(true));
+if(origin===course)group=global?allNews:people.length&&!groups.length?personalNews:!people.length&&groups.length===1?groups[0]:allNews;
 drafts.delete(key());ed.hidden=true;schoolSearch.value=search.value='';render();home.scrollTop=feed.scrollTop=0};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){ed.hidden=true;pick.hidden=true}});
 render();
 const tabs=$('.contacts-tabs',contacts),tools=$('.contacts-tools',contacts),layout=$('.contacts-layout',contacts),find=$('.contact-search',tools),old=$('.dialog-feed',layout),tree=$('.contact-master',layout),panel=make('div','hub43'),list=make('div','threads43'),left=make('div','courses43');
 layout.append(left,panel);panel.append(list);left.hidden=panel.hidden=true;
 const courses=[...all('.v28-card-open',pick)].map(x=>x.dataset.course),types=['Все','Вопросы','Групповые чаты','С учениками','Личные'],tab=btn('Курсы',()=>{});tabs.children[1].after(tab);
-let active=0,courseIndex=0,kind=0,unread=false,opened=null,expandedCourse=0;
+let active=0,courseIndex=0,kind=0,unread=false,opened=null,expandedCourse=0,groupThread=null,dialogCourse=false,dialogExpanded=false;
 let threads=[];
 for(const [i,c] of courses.entries()){
  const rows=[
@@ -941,53 +989,71 @@ const icon=n=>'<span class="kit16">'+String.fromCharCode(n)+'</span>';
 const toggle=$('#contact-chats-toggle'),arrow=$('.contact-chat-chevron',toggle);
 function arrows(){arrow.innerHTML=icon(toggle.getAttribute('aria-expanded')==='true'?0xe9aa:0xe9ab)}
 toggle.addEventListener('click',arrows);arrows();$('.contacts-all span').innerHTML=icon(0xe9aa);
+const dialogNode=make('div','dialog-courses47'),dialogRoot=make('button','contact-category dialog-root47'),dialogChildren=make('div','dialog-course-children47');
+dialogRoot.type='button';dialogRoot.innerHTML=icon(0xeb7b)+'<span>Курсы</span><span class="contact-chat-chevron"></span>';
+dialogNode.append(dialogRoot,dialogChildren);$('#contact-chat-tree',tree).after(dialogNode);
+dialogRoot.onclick=()=>{dialogExpanded=!dialogExpanded;dialogCourse=dialogExpanded;courseIndex=-1;kind=0;groupThread=null;opened=null;expandedCourse=null;draw()};
+function leaveDialogCourses(e){if(!e.composedPath().includes(dialogNode)&&dialogCourse){dialogCourse=false;opened=null;groupThread=null;draw()}}
+tree.addEventListener('click',leaveDialogCourses);
+
 $('.contact-tool .kit24',tools).textContent='\ue65d';all('.contact-tool .kit24',tools)[1].textContent='\ue6a8';
 const filter=btn('Все',()=>{unread=!unread;filter.innerHTML=(unread?'Непрочитанные':'Все')+icon(0xe94c);opened=null;draw()},'filter43');
 $('.qall',tools).remove();tools.lastElementChild.remove();filter.innerHTML='Все'+icon(0xe94c);tools.append(filter);
-function draw(){
- const hub=active===2;tree.classList.toggle('directory43',active===3);panel.hidden=left.hidden=!hub;tree.hidden=hub;old.hidden=hub||active===3;
- if(!hub){if(active===3)return;all('.dialog-row',old).forEach(r=>r.hidden=(unread&&!r.classList.contains('unread'))||!r.textContent.toLowerCase().includes(find.value.toLowerCase()));return}
- const visible=t=>!student||((t.k!==3||t.j===2)&&t.i<2);
- const scroll=left.scrollTop;
- left.replaceChildren();
+const visible=t=>!student||((t.k!==3||t.j===2)&&t.i<2);
+function resetKind(){kind=0;groupThread=null;opened=null}
+function courseTree(target,dialog){
+ const scroll=target.scrollTop;target.replaceChildren();
  function courseNode(label,i){
-   const activeCourse=courseIndex===i,expanded=expandedCourse===i;
+   const activeCourse=(dialog?dialogCourse:true)&&courseIndex===i,expanded=expandedCourse===i;
    const node=make('div','course-node44');
-   const parent=btn('',()=>{const was=expandedCourse===i;courseIndex=i;kind=0;opened=null;expandedCourse=was?null:i;draw()},'chat-group course-parent44'+(activeCourse&&!expanded?' selected':'')+(activeCourse?' current44':''));
+   const parent=btn('',()=>{const was=expandedCourse===i;courseIndex=i;resetKind();expandedCourse=was?null:i;if(dialog)dialogCourse=true;draw()},'chat-group course-parent44'+(activeCourse&&!kind&&!groupThread?' selected':'')+(activeCourse?' current44':''));
    parent.title=label;parent.setAttribute('aria-expanded',String(expanded));parent.dataset.courseIndex=i;
    const chevron=make('span','kit16 course-chevron44',String.fromCharCode(0xe9aa));chevron.setAttribute('aria-hidden','true');
    const count=threads.filter(t=>visible(t)&&(i===-1||t.i===i)&&t.fresh).length;
    parent.append(chevron,make('span','course-label44',label),make('small','',count||''));node.append(parent);
    if(expanded){
      const children=make('div','course-children44');
-     types.forEach((type,k)=>{
-       const label=student&&k===3?'С преподавателем':type;
-       const child=btn('',()=>{courseIndex=i;kind=k;opened=null;draw()},'chat-group course-kind44'+(activeCourse&&kind===k?' selected':''));
-       child.dataset.kind=k;child.setAttribute('aria-pressed',String(activeCourse&&kind===k));
-       const n=threads.filter(t=>visible(t)&&(i===-1||t.i===i)&&(!k||t.k===k)&&t.fresh).length;
+     const groups=i===0||i===-1?(student?mine:names):mine;
+     const options=[{label:'Чаты с преподавателем',k:3,g:null},{label:'Вопросы по курсу',k:1,g:null},...groups.map(g=>({label:g,k:2,g})),{label:'Личные',k:4,g:null}];
+     for(const {label,k,g} of options){
+       const selected=activeCourse&&kind===k&&groupThread===g;
+       const child=btn('',()=>{courseIndex=i;kind=k;groupThread=g;opened=null;if(dialog)dialogCourse=true;draw()},'chat-group course-kind44'+(selected?' selected':''));
+       child.title=label;child.dataset.kind=k;if(g)child.dataset.group=g;child.setAttribute('aria-pressed',String(selected));
+       const n=threads.filter(t=>visible(t)&&(i===-1||t.i===i)&&t.k===k&&(!g||t.name===g)&&t.fresh).length;
        child.append(make('span','course-label44',label),make('small','',n||''));children.append(child);
-     });node.append(children)
+     }
+     node.append(children)
    }
-   left.append(node)
+   target.append(node)
  }
- courseNode('Все курсы',-1);
+ if(!dialog)courseNode('Все курсы',-1);
  courses.forEach((c,i)=>{if(!student||i<2)courseNode(c,i)});
- left.scrollTop=scroll;
+ target.scrollTop=scroll;
+}
+function draw(){
+ const courseTab=active===2,dialogTab=active===0||active===1,hub=courseTab||(dialogTab&&dialogCourse);
+ tree.classList.toggle('directory43',active===3);panel.hidden=!hub;left.hidden=!courseTab;tree.hidden=courseTab;old.hidden=hub||active===3;
+ dialogNode.hidden=!dialogTab;dialogChildren.hidden=!dialogExpanded;
+ dialogRoot.setAttribute('aria-expanded',String(dialogExpanded));dialogRoot.classList.toggle('selected',dialogCourse&&courseIndex===-1);$('.contact-chat-chevron',dialogRoot).innerHTML=icon(dialogExpanded?0xe9aa:0xe9ab);
+ if(dialogTab&&dialogExpanded)courseTree(dialogChildren,true);
+ if(dialogTab&&dialogCourse){$('.contacts-all',tree).classList.remove('selected');all('.contact-chat-folder',tree).forEach(x=>x.classList.remove('selected'))}
+ if(!hub){if(active===3)return;all('.dialog-row',old).forEach(r=>r.hidden=(unread&&!r.classList.contains('unread'))||!r.textContent.toLowerCase().includes(find.value.toLowerCase()));return}
+ if(courseTab)courseTree(left,false);
  panel.replaceChildren();
  if(opened){const t=opened,bar=make('div','bar43');bar.append(btn('‹  '+(student&&t.k===3?'Бурлакова Екатерина':t.name),()=>{opened=null;draw()},'back43'),make('span','',courses[t.i]));const stream=make('div','stream43'),form=make('form','reply43'),input=make('input','');input.placeholder='Сообщение…';input.setAttribute('aria-label','Ответить');const send=make('button','send43','↑');send.title='Отправить';form.append(input,send);
  t.msgs.forEach((m,j)=>{const line=make('div','bubble43'+(j>=2?' my43':''));line.append(make('strong','',j>=2?'Вы':student&&t.k===3?'Бурлакова Екатерина':t.who),make('div','',m));stream.append(line)});
  form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;t.msgs.push(input.value.trim());t.time='Сейчас';threads.splice(threads.indexOf(t),1);threads.unshift(t);draw();$('.reply43 input').focus()};
  panel.append(bar,stream,form);stream.scrollTop=stream.scrollHeight;return}
  panel.append(list);list.replaceChildren();
- for(const t of threads){if(!visible(t)||(courseIndex!==-1&&t.i!==courseIndex)||(kind&&kind!==t.k)||(unread&&!t.fresh)||![t.name,t.who,courses[t.i],...t.msgs].join(' ').toLowerCase().includes(find.value.trim().toLowerCase()))continue;
+ for(const t of threads){if(!visible(t)||(courseIndex!==-1&&t.i!==courseIndex)||(kind&&kind!==t.k)||(groupThread&&t.name!==groupThread)||(unread&&!t.fresh)||![t.name,t.who,courses[t.i],...t.msgs].join(' ').toLowerCase().includes(find.value.trim().toLowerCase()))continue;
  let b=btn('',()=>{opened=t;t.fresh=false;draw()},'thread43'+(t.fresh?' fresh':''));
  let photo=make('span','contact-portrait');photo.style.cssText='--ps:40px;--pi:'+t.j%5+';--pj:'+Math.floor(t.j/5);
  let center=make('div','summary43');center.append(make('strong','',t.k===1?t.msgs[0]:student&&t.k===3?'Бурлакова Екатерина':t.name),make('small','',(courseIndex===-1?courses[t.i]+' · ':'')+(student&&t.k===3?'С преподавателем':types[t.k])+(t.k<3?' · '+t.who:'')),make('div','',(t.msgs.length>2?'Я: ':'')+t.msgs.at(-1)));
  b.append(photo,center,make('time','',t.time));list.append(b)}
  if(!list.children.length)list.append(make('div','empty43',unread?'Нет непрочитанных сообщений':'Ничего не найдено'))
 }
-const adminThreads=threads,studentThreads=structuredClone(threads);function resetContacts(){threads=student?studentThreads:adminThreads;opened=null;kind=0;courseIndex=0;expandedCourse=0;find.value='';if(unread)filter.click();draw()}
-all('button',tabs).forEach((b,i)=>b.addEventListener('click',()=>{active=i;all('button',tabs).forEach(x=>x.classList.toggle('on',x===b));find.value='';opened=null;kind=0;expandedCourse=courseIndex;
+const adminThreads=threads,studentThreads=structuredClone(threads);function resetContacts(){threads=student?studentThreads:adminThreads;resetKind();courseIndex=0;expandedCourse=0;dialogCourse=false;dialogExpanded=false;find.value='';if(unread)filter.click();draw()}
+all('button',tabs).forEach((b,i)=>b.addEventListener('click',()=>{active=i;all('button',tabs).forEach(x=>x.classList.toggle('on',x===b));find.value='';resetKind();dialogCourse=false;dialogExpanded=false;courseIndex=0;expandedCourse=0;
  if(i===0)$('.contacts-all').click();if(i===1)$('[data-folder="English Beginner"]').click();
  if(i===3){$('.contacts-all').click();all('.dialog-row',old).forEach(x=>x.hidden=true)}
  draw();if(i===3){old.hidden=true;tree.classList.add('directory43')}else tree.classList.remove('directory43')}));
